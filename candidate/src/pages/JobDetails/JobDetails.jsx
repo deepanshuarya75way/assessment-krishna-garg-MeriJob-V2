@@ -221,6 +221,31 @@ const salary =
     )}L`
     : "Salary not disclosed";
 
+    const categoryAverages = {
+      technology: 600000,
+      software: 600000,
+      marketing: 405000,
+      sales: 400000,
+      finance: 500000
+
+    };
+
+    const categoryKey = String(
+      typeof job.category === "object"
+        ? job.category?.name || job.category?.display_name || ""
+        : job.category || ""
+    ).toLocaleLowerCase()
+    const averageSalary = categoryAverages[categoryKey] || 500000;
+
+    const jobSalary = (Number(job.salary_min || 0) + Number(job.salary_max || 0)) / 2;
+
+    const benchmarkStatus = 
+    jobSalary < averageSalary * 0.9
+      ? "Below Average"
+      : jobSalary > averageSalary * 1.1
+      ? "Above Average"
+      : "Within Range";
+
 const isUnpublished = job?.status !== "published";
 
 const isExpired =
@@ -442,6 +467,24 @@ return (
                   </p>
                 </div>
 
+                <div className="mt-4 rounded-lg bg-gray-50 p-3">
+                  <p className="font-semibold text-gray-800">Salary BenchMark</p>
+                  <p className="mt-1 text-sm text-gray-600">
+                    Category Average: ₹{(averageSalary / 100000).toFixed(1)} LPA
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-blue-700">
+                    {benchmarkStatus}
+                  </p>
+                  <div className="mt-2 h-3 rounded-full bg-gray-200">
+                    <div
+                    className="h-3 rounded-full bg-blue-600"
+                    style={{
+                      width: `${Math.min((jobSalary / (averageSalary * 2 )) * 100, 100)}%`,
+                    }}
+                    />
+                  </div>
+                </div>
+                
               </div>
 
             </div>

@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
 import Sidebar from "../../components/Sidebar/Sidebar";
@@ -22,6 +22,39 @@ function Jobs() {
   });
 
   const [page, setPage] = useState(1);
+
+  const [compareJobs, setCompareJobs] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("compareJobs")) || [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem("compareJobs", JSON.stringify(compareJobs));
+  }, [compareJobs]);
+
+  const [preferredJobId, setPreferredJobId] = useState(null);
+
+  const handleToggleCompare = (job) => {
+    setCompareJobs((current) => {
+      const exists = current.some (
+        (item)=>  String(item.id) === String(job.id)
+      );
+
+      if (exists) {
+        return current.filter(
+          (item) => String(item.id) !== String(job.id)
+        );
+      }
+      if (current.length >= 3) {
+        return current;
+      }
+
+      return [...current, job];
+    });
+  };
 
   useEffect(() => {
     const fetchJobs = async () => {
@@ -73,9 +106,13 @@ function Jobs() {
               job.company ||
               "Company not available",
             location:
-              job.location?.display_name ||
-              job.location ||
-              "Location not available",
+              typeof job.location === "string"
+              ? job.location
+              : job.location?.display_name ||
+                job.location?.name ||
+                job.location?.city ||
+                job.location?.address ||
+                "Location not available",
             type: job.contract_time
               ? job.contract_time.replace("_", " ")
               : "Full Time",
@@ -88,6 +125,15 @@ function Jobs() {
             redirect_url: job.redirect_url,
             description: job.description,
             category: job.category,
+
+            experience: 
+            job.experience ||
+            "Not Specified",
+
+            benefits:
+              Array.isArray(job.benefits)
+              ? job.benefits.join(", ")
+              : job.benefits || job.benefit || "Not specified",
           })
         );
 
@@ -256,9 +302,41 @@ function Jobs() {
                 <>
                   <div className="space-y-5">
                     {jobs.map((job) => (
-                      <JobCard key={job.id} job={job} />
+                      <JobCard 
+                      key = {job.id}
+                      job = {job}
+                      isSelectedForCompare = {compareJobs.some(
+                        (item) => String(item.id) === String(job.id))}
+                      onToggleCompare = {handleToggleCompare}
+                      isPreffered={String(preferredJobId) === String(job.id)} 
+                      onSetPreferred={() => setPreferredJobId(job.id)}
+                      />
                     ))}
                   </div>
+
+                  {compareJobs.length > 0 && (
+                    <div className="fixed bottom-4 left-1/2 z-50 w-[95%] max-w-3xl -translate-x-1/2 rounded-xl bg-gray-900 p-4 text-white shadow-2xl">
+                      <div className="flex flex-wrap items-center justify-center gap-3">
+                        <div>
+                          <p className="font-semibold">
+                            Compare Jobs ({compareJobs.length}/3)
+                          </p>
+                          <p className="mt-1 text-sm text-gray-300">
+                            {compareJobs.map((job) => job.title).join(" . ")}
+                          </p>
+                    </div>
+                    <span className="rounded-lg bg-[#309689] px-4 py-2 text-sm font-semibold">
+                      {compareJobs.length} Selected
+                    </span>
+                    <Link
+                    to= "/compare-jobs"
+                    className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#309689]"
+                    >
+                      Compare Now -
+                    </Link>
+                    </div>
+                  </div>
+                  )}
 
                   {/* PAGINATION */}
                   <div className="mt-10 flex flex-wrap items-center justify-center gap-3">

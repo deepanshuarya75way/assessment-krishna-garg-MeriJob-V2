@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../../services/api";
 
-function JobCard({ job }) {
+function JobCard({ job, isSelectedForCompare, onToggleCompare, isPreferred, onSetPreferred }) {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -203,6 +203,26 @@ function JobCard({ job }) {
             {salary}
           </p>
         </div>
+
+        <button
+          type = "button"
+          onClick={() => onToggleCompare(job)}
+          className={`rounded-lg px-3 py-2 text-sm font-semibold ${
+            isSelectedForCompare
+              ? "bg-[#309689] text-white"
+              : "border border-gray-300 text-gray-700"
+          }`}
+          >
+            {isSelectedForCompare ? "Added" : "Compare"}
+        </button>
+
+        {/* <button 
+          type="button"
+          onClick={onSetPreferred}
+          className="rounded-lg border px-3 py-2 text-sm font-semibold"
+        >
+          {isPreferred ? "Top Choice" : "Set Top Choice"}
+        </button> */}
 
         <Link
           to={`/job/${job.id}`}

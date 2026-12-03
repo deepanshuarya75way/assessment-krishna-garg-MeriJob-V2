@@ -10,6 +10,7 @@ const jobSchema = new mongoose.Schema(
     workMode: { type: String, enum: ["remote", "hybrid", "onsite"], default: "onsite" },
     employmentType: { type: String, enum: ["full-time", "part-time", "contract", "internship", "freelance"], default: "full-time" },
     experience: { type: String, default: "" },
+    benefits: [{type: String, trim: true}],
     salaryMin: { type: Number, default: null },
     salaryMax: { type: Number, default: null },
     salaryPeriod: { type: String, enum: ["year", "month", "hour"], default: "year" },

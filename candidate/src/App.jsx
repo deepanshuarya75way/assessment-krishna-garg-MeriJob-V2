@@ -9,6 +9,7 @@ import Register from "./pages/Register/Register";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import Applications from "./pages/Applications/Applications";
 import SavedJobs from "./pages/SavedJobs/SavedJobs";
+import CompareJobs from "./pages/CompareJobs/CompareJobs";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/applications" element={<Applications />} />
         <Route path="/saved-jobs" element={<SavedJobs />} />
+        <Route path="/compare-jobs" element={<CompareJobs/>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
